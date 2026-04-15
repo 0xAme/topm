@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Order of Portal Mages — Enter the Void</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --black:          #0a0010;
+      --deep:           #0f0020;
+      --violet-darkest: #1a0035;
+      --violet-dark:    #2d0060;
+      --violet:         #6a0dad;
+      --violet-mid:     #8b2be2;
+      --violet-bright:  #b44eff;
+      --violet-glow:    #d080ff;
+      --pixel-white:    #e8d5ff;
+      --pixel-gold:     #ffcc00;
+      --pixel-teal:     #00ffcc;
+      --pixel-red:      #ff3366;
+      --pixel-green:    #00ff88;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html, body {
+      height: 100%;
+      background: var(--black);
+      font-family: 'Press Start 2P', monospace;
+      color: var(--pixel-white);
+      overflow-x: hidden;
+    }
+
+    /* SCANLINES */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 2px,
+        rgba(0,0,0,0.13) 2px, rgba(0,0,0,0.13) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* PIXEL GRID BG */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(106,13,173,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(106,13,173,0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── FLOATING PARTICLES ── */
+    .particles {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px; height: 4px;
+      background: var(--violet-bright);
+      animation: drift linear infinite;
+      opacity: 0;
+    }
+
+    .particle:nth-child(odd)  { background: var(--pixel-gold); }
+    .particle:nth-child(3n)   { background: var(--pixel-teal); width:8px; height:8px; }
+
+    @keyframes drift {
+      0%   { transform: translateY(100vh) translateX(0);   opacity: 0; }
+      10%  { opacity: 0.7; }
+      90%  { opacity: 0.5; }
+      100% { transform: translateY(-10vh) translateX(40px); opacity: 0; }
+    }
+
+    /* ── PAGE LAYOUT ── */
+    .page {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 860px) {
+      .page { grid-template-columns: 1fr; }
+      .side-panel { display: none; }
+    }
+
+    /* ── LEFT PANEL (branding) ── */
+    .side-panel {
+      background:
+        radial-gradient(ellipse 80% 70% at 50% 40%, rgba(106,13,173,0.4) 0%, transparent 70%),
+        var(--violet-darkest);
+      border-right: 4px solid var(--violet-mid);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* corner decorations */
+    .side-panel::before,
+    .side-panel::after {
+      content: '';
+      position: absolute;
+      width: 60px; height: 60px;
+      border: 4px solid var(--violet-dark);
+    }
+    .side-panel::before { top: 16px; left: 16px; border-right: none; border-bottom: none; }
+    .side-panel::after  { bottom: 16px; right: 16px; border-left: none; border-top: none; }
+
+    /* portal art */
+    .portal-art {
+      width: 200px; height: 200px;
+      margin-bottom: 40px;
+      animation: float 3.5s ease-in-out infinite;
+      filter: drop-shadow(0 0 24px var(--violet-bright)) drop-shadow(0 0 60px var(--violet));
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      50%      { transform: translateY(-14px) rotate(3deg); }
+    }
+
+    .panel-title {
+      font-size: 13px;
+      color: var(--pixel-white);
+      text-align: center;
+      line-height: 2;
+      text-shadow: 2px 2px 0 var(--violet-dark), 0 0 20px var(--violet-bright);
+      margin-bottom: 12px;
+    }
+
+    .panel-title span { color: var(--violet-glow); display:block; }
+
+    .panel-sub {
+      font-family: 'VT323', monospace;
+      font-size: 20px;
+      color: var(--violet-bright);
+      text-align: center;
+      line-height: 1.6;
+      max-width: 320px;
+      margin-bottom: 40px;
+    }
+
+    .panel-badges {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .badge {
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      color: var(--pixel-gold);
+      background: rgba(255,204,0,0.08);
+      border: 2px solid rgba(255,204,0,0.3);
+      padding: 6px 12px;
+      letter-spacing: 1px;
+    }
+
+    /* ── RIGHT PANEL (auth) ── */
+    .auth-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 32px;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 50%, rgba(45,0,96,0.25) 0%, transparent 70%),
+        var(--black);
+    }
+
+    /* BACK LINK */
+    .back-link {
+      position: absolute;
+      top: 20px; left: 20px;
+      font-family: 'VT323', monospace;
+      font-size: 18px;
+      color: var(--violet-bright);
+      text-decoration: none;
+      letter-spacing: 1px;
+      z-index: 10;
+    }
+
+    .back-link:hover { color: var(--pixel-gold); }
+
+    /* TAB SWITCHER */
+    .tab-switcher {
+      display: flex;
+      margin-bottom: 32px;
+      border: 4px solid var(--violet-dark);
+      background: var(--violet-darkest);
+    }
+
+    .tab-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      background: transparent;
+      color: var(--violet-mid);
+      border: 0;
+      padding: 12px 24px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: background 0.15s, color 0.15s;
+      position: relative;
+    }
+
+    .tab-btn.active {
+      background: var(--violet-mid);
+      color: #fff;
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -8px; left: 50%;
+      transform: translateX(-50%);
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 8px solid var(--violet-mid);
+    }
+
+    .tab-btn:not(.active):hover { background: rgba(139,43,226,0.2); color: var(--violet-bright); }
+
+    /* FORM CARD */
+    .form-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--violet-darkest);
+      border: 4px solid var(--violet-mid);
+      padding: 36px 32px;
+      position: relative;
+      box-shadow: 8px 8px 0 rgba(0,0,0,0.6), 0 0 40px rgba(106,13,173,0.2) inset;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    }
+
+    /* corner label */
+    .form-card::before {
+      content: attr(data-label);
+      position: absolute;
+      top: -14px; left: 20px;
+      font-size: 8px;
+      background: var(--black);
+      padding: 0 8px;
+      color: var(--pixel-gold);
+      letter-spacing: 2px;
+    }
+
+    /* top accent line */
+    .form-card::after {
+      content: '';
+      position: absolute;
+      top: -4px; right: 40px;
+      width: 60px; height: 4px;
+      background: var(--violet-bright);
+    }
+
+    /* FORM PANELS */
+    .form-panel { display: none; }
+    .form-panel.active { display: block; }
+
+    /* FORM HEADER */
+    .form-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .form-icon {
+      font-size: 36px;
+      display: block;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 10px var(--violet-bright));
+    }
+
+    .form-title {
+      font-size: 11px;
+      color: var(--violet-glow);
+      text-shadow: 2px 2px 0 var(--violet-dark);
+      line-height: 1.8;
+    }
+
+    .form-desc {
+      font-family: 'VT323', monospace;
+      font-size: 17px;
+      color: var(--violet-bright);
+      margin-top: 8px;
+    }
+
+    /* DISCORD BUTTON */
+    .discord-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: #5865F2;
+      color: #fff;
+      border: 0;
+      padding: 14px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      box-shadow: 4px 4px 0 #3a45c0;
+      transition: transform 0.1s, box-shadow 0.1s;
+      margin-bottom: 20px;
+      text-decoration: none;
+      letter-spacing: 1px;
+    }
+
+    .discord-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 #3a45c0;
+      background: #6a74f5;
+    }
+
+    .discord-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 #3a45c0;
+    }
+
+    .discord-icon {
+      width: 20px; height: 20px;
+      flex-shrink: 0;
+    }
+
+    /* DIVIDER */
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .or-line {
+      flex: 1;
+      height: 2px;
+      background: repeating-linear-gradient(
+        90deg, var(--violet-dark) 0, var(--violet-dark) 4px, transparent 4px, transparent 8px
+      );
+    }
+
+    .or-text {
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      color: var(--violet-mid);
+      letter-spacing: 2px;
+    }
+
+    /* FIELD */
+    .field {
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 7px;
+      color: var(--violet-bright);
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .field-wrap {
+      position: relative;
+    }
+
+    .field-wrap .field-icon {
+      position: absolute;
+      left: 12px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .field input {
+      width: 100%;
+      background: var(--deep);
+      border: 3px solid var(--violet-dark);
+      color: var(--pixel-white);
+      font-family: 'VT323', monospace;
+      font-size: 20px;
+      padding: 10px 12px 10px 36px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      letter-spacing: 1px;
+    }
+
+    .field input::placeholder { color: rgba(180,78,255,0.4); }
+
+    .field input:focus {
+      border-color: var(--violet-bright);
+      box-shadow: 0 0 0 2px rgba(180,78,255,0.2), inset 0 0 8px rgba(106,13,173,0.3);
+    }
+
+    .field input.error { border-color: var(--pixel-red); }
+    .field input.success { border-color: var(--pixel-green); }
+
+    .field-hint {
+      font-family: 'VT323', monospace;
+      font-size: 15px;
+      color: var(--pixel-red);
+      margin-top: 5px;
+      display: none;
+    }
+
+    .field-hint.visible { display: block; }
+
+    /* PASSWORD TOGGLE */
+    .toggle-pw {
+      position: absolute;
+      right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--violet-mid);
+      padding: 0;
+      line-height: 1;
+    }
+
+    .toggle-pw:hover { color: var(--violet-bright); }
+
+    /* PASSWORD STRENGTH */
+    .pw-strength {
+      margin-top: 6px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .pw-bar {
+      flex: 1; height: 4px;
+      background: var(--violet-darkest);
+      border: 1px solid var(--violet-dark);
+      transition: background 0.2s;
+    }
+
+    .pw-bar.weak   { background: var(--pixel-red); }
+    .pw-bar.medium { background: var(--pixel-gold); }
+    .pw-bar.strong { background: var(--pixel-green); }
+
+    .pw-label {
+      font-family: 'VT323', monospace;
+      font-size: 14px;
+      color: var(--violet-mid);
+      margin-top: 4px;
+    }
+
+    /* CHECKBOX */
+    .check-field {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .check-field input[type="checkbox"] {
+      appearance: none;
+      width: 18px; height: 18px;
+      min-width: 18px;
+      border: 3px solid var(--violet-mid);
+      background: var(--deep);
+      cursor: pointer;
+      position: relative;
+      margin-top: 2px;
+    }
+
+    .check-field input[type="checkbox"]:checked {
+      background: var(--violet-mid);
+    }
+
+    .check-field input[type="checkbox"]:checked::after {
+      content: '✓';
+      position: absolute;
+      top: -2px; left: 1px;
+      font-size: 14px;
+      color: #fff;
+      font-family: 'VT323', monospace;
+    }
+
+    .check-label {
+      font-family: 'VT323', monospace;
+      font-size: 16px;
+      color: #c8a8e8;
+      line-height: 1.5;
+    }
+
+    .check-label a { color: var(--violet-bright); text-decoration: none; }
+    .check-label a:hover { color: var(--pixel-gold); }
+
+    /* SUBMIT BUTTON */
+    .submit-btn {
+      width: 100%;
+      background: var(--violet-mid);
+      color: #fff;
+      border: 0;
+      padding: 14px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      box-shadow: 5px 5px 0 var(--violet-darkest);
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+
+    .submit-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 var(--violet-darkest);
+      background: var(--violet-bright);
+    }
+
+    .submit-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0 var(--violet-darkest);
+    }
+
+    .submit-btn:disabled {
+      background: var(--violet-dark);
+      color: var(--violet-mid);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* LOADING STATE */
+    .submit-btn.loading::after {
+      content: ' ▓▓▒░';
+      animation: load-dots 0.8s step-end infinite;
+    }
+
+    @keyframes load-dots {
+      0%   { content: ' ░░░░'; }
+      25%  { content: ' ▒░░░'; }
+      50%  { content: ' ▓▒░░'; }
+      75%  { content: ' ▓▓▒░'; }
+      100% { content: ' ▓▓▓▓'; }
+    }
+
+    /* SWITCH LINK */
+    .switch-link {
+      font-family: 'VT323', monospace;
+      font-size: 17px;
+      color: var(--violet-mid);
+      text-align: center;
+    }
+
+    .switch-link a {
+      color: var(--violet-bright);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .switch-link a:hover { color: var(--pixel-gold); }
+
+    /* FORGOT PASSWORD */
+    .forgot-link {
+      display: block;
+      text-align: right;
+      font-family: 'VT323', monospace;
+      font-size: 15px;
+      color: var(--violet-mid);
+      text-decoration: none;
+      margin-top: -10px;
+      margin-bottom: 18px;
+    }
+
+    .forgot-link:hover { color: var(--violet-bright); }
+
+    /* SUCCESS TOAST */
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--violet-darkest);
+      border: 4px solid var(--pixel-green);
+      padding: 14px 24px;
+      font-size: 8px;
+      color: var(--pixel-green);
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.5);
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      z-index: 1000;
+      white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ENTER ANIMATION */
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(20px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    .form-card { animation: fadeUp 0.5s ease both; }
+  </style>
+</head>
+<body>
+
+<!-- PARTICLES -->
+<div class="particles" id="particles"></div>
+
+<!-- BACK LINK -->
+<a href="index.html" class="back-link">◀ BACK TO GUILD</a>
+
+<!-- SUCCESS TOAST -->
+<div class="toast" id="toast">✔ PORTAL UNLOCKED — WELCOME, MAGE!</div>
+
+<div class="page">
+
+  <!-- LEFT PANEL -->
+  <div class="side-panel">
+    <svg class="portal-art" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <!-- Outer ring segments -->
+      <rect x="80" y="0" width="40" height="10" fill="#8b2be2"/>
+      <rect x="40" y="10" width="40" height="10" fill="#6a0dad"/>
+      <rect x="120" y="10" width="40" height="10" fill="#6a0dad"/>
+      <rect x="20" y="20" width="20" height="20" fill="#6a0dad"/>
+      <rect x="160" y="20" width="20" height="20" fill="#6a0dad"/>
+      <rect x="10" y="40" width="10" height="40" fill="#8b2be2"/>
+      <rect x="180" y="40" width="10" height="40" fill="#8b2be2"/>
+      <rect x="0" y="80" width="10" height="40" fill="#b44eff"/>
+      <rect x="190" y="80" width="10" height="40" fill="#b44eff"/>
+      <rect x="10" y="120" width="10" height="40" fill="#8b2be2"/>
+      <rect x="180" y="120" width="10" height="40" fill="#8b2be2"/>
+      <rect x="20" y="160" width="20" height="20" fill="#6a0dad"/>
+      <rect x="160" y="160" width="20" height="20" fill="#6a0dad"/>
+      <rect x="40" y="180" width="40" height="10" fill="#6a0dad"/>
+      <rect x="120" y="180" width="40" height="10" fill="#6a0dad"/>
+      <rect x="80" y="190" width="40" height="10" fill="#8b2be2"/>
+      <!-- Mid ring -->
+      <rect x="50" y="30" width="100" height="10" fill="#b44eff"/>
+      <rect x="30" y="50" width="10" height="100" fill="#b44eff"/>
+      <rect x="160" y="50" width="10" height="100" fill="#b44eff"/>
+      <rect x="50" y="160" width="100" height="10" fill="#b44eff"/>
+      <!-- Portal core -->
+      <rect x="40" y="40" width="120" height="120" fill="#1a0035"/>
+      <!-- Inner glow rings -->
+      <rect x="60" y="60" width="80" height="10" fill="#d080ff" opacity="0.6"/>
+      <rect x="60" y="130" width="80" height="10" fill="#d080ff" opacity="0.6"/>
+      <rect x="60" y="60" width="10" height="80" fill="#d080ff" opacity="0.6"/>
+      <rect x="130" y="60" width="10" height="80" fill="#d080ff" opacity="0.6"/>
+      <!-- Swirl tiles -->
+      <rect x="80" y="70" width="40" height="10" fill="#b44eff" opacity="0.5"/>
+      <rect x="70" y="80" width="10" height="40" fill="#b44eff" opacity="0.5"/>
+      <rect x="120" y="80" width="10" height="40" fill="#b44eff" opacity="0.5"/>
+      <rect x="80" y="120" width="40" height="10" fill="#b44eff" opacity="0.5"/>
+      <!-- Core white -->
+      <rect x="90" y="90" width="20" height="20" fill="#b44eff" opacity="0.8"/>
+      <rect x="95" y="95" width="10" height="10" fill="#ffffff"/>
+      <!-- Star sparkles -->
+      <rect x="30" y="70" width="6" height="6" fill="#ffcc00"/>
+      <rect x="164" y="70" width="6" height="6" fill="#ffcc00"/>
+      <rect x="30" y="124" width="6" height="6" fill="#00ffcc"/>
+      <rect x="164" y="124" width="6" height="6" fill="#00ffcc"/>
+      <rect x="70" y="30" width="6" height="6" fill="#ff3366"/>
+      <rect x="124" y="30" width="6" height="6" fill="#ff3366"/>
+    </svg>
+
+    <h1 class="panel-title">THE ORDER OF<br/><span>PORTAL MAGES</span></h1>
+    <p class="panel-sub">Authenticate your arcane identity to access the guild's inner sanctum.</p>
+
+    <div class="panel-badges">
+      <span class="badge">⚔ 1337+ MAGES</span>
+      <span class="badge">🌀 24/7 ACTIVE</span>
+      <span class="badge">🔮 FREE TO JOIN</span>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="auth-panel">
+    <!-- TAB SWITCHER -->
+    <div class="tab-switcher">
+      <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">⚔ LOGIN</button>
+      <button class="tab-btn" id="tab-signup" onclick="switchTab('signup')">✦ SIGN UP</button>
+    </div>
+
+    <!-- FORM CARD -->
+    <div class="form-card" id="form-card" data-label="[ MAGE AUTHENTICATION ]">
+
+      <!-- ── LOGIN PANEL ── -->
+      <div class="form-panel active" id="panel-login">
+        <div class="form-header">
+          <span class="form-icon">🔮</span>
+          <h2 class="form-title">WELCOME BACK,<br/>PORTAL MAGE</h2>
+          <p class="form-desc">Speak the arcane words to enter.</p>
+        </div>
+
+        <!-- Discord OAuth -->
+        <button class="discord-btn" onclick="handleDiscord()">
+          <svg class="discord-icon" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.031.056a19.9 19.9 0 0 0 5.993 3.03.077.077 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/>
+          </svg>
+          CONTINUE WITH DISCORD
+        </button>
+
+        <div class="or-divider">
+          <div class="or-line"></div>
+          <span class="or-text">OR</span>
+          <div class="or-line"></div>
+        </div>
+
+        <div class="field">
+          <label>✉ EMAIL ADDRESS</label>
+          <div class="field-wrap">
+            <span class="field-icon">✉</span>
+            <input type="email" id="login-email" placeholder="mage@portal.void" autocomplete="email"/>
+          </div>
+          <p class="field-hint" id="login-email-hint">▶ Invalid email spell detected</p>
+        </div>
+
+        <div class="field">
+          <label>🔑 PASSWORD</label>
+          <div class="field-wrap">
+            <span class="field-icon">🔑</span>
+            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"/>
+            <button type="button" class="toggle-pw" onclick="togglePw('login-password', this)">👁</button>
+          </div>
+          <p class="field-hint" id="login-pw-hint">▶ Password cannot be empty</p>
+        </div>
+
+        <a href="#" class="forgot-link">FORGOT PASSWORD? →</a>
+
+        <button class="submit-btn" onclick="handleLogin()">⚔ ENTER THE PORTAL</button>
+
+        <p class="switch-link">
+          No account? <a onclick="switchTab('signup')">ENLIST NOW →</a>
+        </p>
+      </div>
+
+      <!-- ── SIGNUP PANEL ── -->
+      <div class="form-panel" id="panel-signup">
+        <div class="form-header">
+          <span class="form-icon">🌀</span>
+          <h2 class="form-title">JOIN THE ORDER</h2>
+          <p class="form-desc">Create your mage identity.</p>
+        </div>
+
+        <!-- Discord OAuth -->
+        <button class="discord-btn" onclick="handleDiscord()">
+          <svg class="discord-icon" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.031.056a19.9 19.9 0 0 0 5.993 3.03.077.077 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/>
+          </svg>
+          REGISTER WITH DISCORD
+        </button>
+
+        <div class="or-divider">
+          <div class="or-line"></div>
+          <span class="or-text">OR</span>
+          <div class="or-line"></div>
+        </div>
+
+        <div class="field">
+          <label>⚔ MAGE NAME</label>
+          <div class="field-wrap">
+            <span class="field-icon">⚔</span>
+            <input type="text" id="signup-username" placeholder="PortalMage_XIII" autocomplete="username"/>
+          </div>
+          <p class="field-hint" id="signup-user-hint">▶ Name must be 3–20 characters</p>
+        </div>
+
+        <div class="field">
+          <label>✉ EMAIL ADDRESS</label>
+          <div class="field-wrap">
+            <span class="field-icon">✉</span>
+            <input type="email" id="signup-email" placeholder="mage@portal.void" autocomplete="email"/>
+          </div>
+          <p class="field-hint" id="signup-email-hint">▶ Invalid email spell detected</p>
+        </div>
+
+        <div class="field">
+          <label>🔑 CONJURE A PASSWORD</label>
+          <div class="field-wrap">
+            <span class="field-icon">🔑</span>
+            <input type="password" id="signup-password" placeholder="••••••••" oninput="checkStrength()" autocomplete="new-password"/>
+            <button type="button" class="toggle-pw" onclick="togglePw('signup-password', this)">👁</button>
+          </div>
+          <div class="pw-strength">
+            <div class="pw-bar" id="bar1"></div>
+            <div class="pw-bar" id="bar2"></div>
+            <div class="pw-bar" id="bar3"></div>
+            <div class="pw-bar" id="bar4"></div>
+          </div>
+          <p class="pw-label" id="pw-label">SPELL STRENGTH: —</p>
+          <p class="field-hint" id="signup-pw-hint">▶ Password must be at least 8 characters</p>
+        </div>
+
+        <div class="field">
+          <label>🔑 CONFIRM PASSWORD</label>
+          <div class="field-wrap">
+            <span class="field-icon">🔒</span>
+            <input type="password" id="signup-confirm" placeholder="••••••••" autocomplete="new-password"/>
+            <button type="button" class="toggle-pw" onclick="togglePw('signup-confirm', this)">👁</button>
+          </div>
+          <p class="field-hint" id="signup-confirm-hint">▶ Passwords do not match</p>
+        </div>
+
+        <div class="check-field">
+          <input type="checkbox" id="terms"/>
+          <label for="terms" class="check-label">
+            I accept the <a href="#">Guild Codex</a> and <a href="#">Portal Terms</a>. I vow to uphold the Order's laws.
+          </label>
+        </div>
+
+        <button class="submit-btn" onclick="handleSignup()">🌀 OPEN MY PORTAL</button>
+
+        <p class="switch-link">
+          Already a mage? <a onclick="switchTab('login')">← LOGIN</a>
+        </p>
+      </div>
+
+    </div><!-- /form-card -->
+  </div><!-- /auth-panel -->
+</div><!-- /page -->
+
+<script>
+  /* ── PARTICLES ── */
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (6 + Math.random() * 10) + 's';
+    p.style.animationDelay    = (Math.random() * 10) + 's';
+    container.appendChild(p);
+  }
+
+  /* ── TAB SWITCH ── */
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.form-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('panel-' + tab).classList.add('active');
+    const labels = { login: '[ MAGE AUTHENTICATION ]', signup: '[ NEW MAGE REGISTRY ]' };
+    document.getElementById('form-card').setAttribute('data-label', labels[tab]);
+  }
+
+  /* ── PASSWORD TOGGLE ── */
+  function togglePw(id, btn) {
+    const input = document.getElementById(id);
+    if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; }
+    else                           { input.type = 'password'; btn.textContent = '👁'; }
+  }
+
+  /* ── PASSWORD STRENGTH ── */
+  function checkStrength() {
+    const val = document.getElementById('signup-password').value;
+    const bars = [document.getElementById('bar1'), document.getElementById('bar2'),
+                  document.getElementById('bar3'), document.getElementById('bar4')];
+    const label = document.getElementById('pw-label');
+    bars.forEach(b => b.className = 'pw-bar');
+    let score = 0;
+    if (val.length >= 8)  score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = ['weak','weak','medium','medium','strong'];
+    const names  = ['—','WEAK ░░░','MEDIUM ▒▒░','STRONG ▓▒░','MAX POWER ▓▓▓'];
+    for (let i = 0; i < score; i++) bars[i].classList.add(levels[score] || 'weak');
+    label.textContent = 'SPELL STRENGTH: ' + (names[score] || '—');
+  }
+
+  /* ── VALIDATION HELPERS ── */
+  function setError(id, hintId, msg) {
+    const el = document.getElementById(id);
+    const hint = document.getElementById(hintId);
+    el.classList.add('error');
+    hint.textContent = '▶ ' + msg;
+    hint.classList.add('visible');
+    return false;
+  }
+
+  function clearError(id, hintId) {
+    const el = document.getElementById(id);
+    const hint = document.getElementById(hintId);
+    el.classList.remove('error');
+    el.classList.add('success');
+    hint.classList.remove('visible');
+  }
+
+  function validateEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  /* ── LOGIN ── */
+  function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pw    = document.getElementById('login-password').value;
+    let valid = true;
+
+    if (!validateEmail(email)) {
+      setError('login-email','login-email-hint','Invalid email spell detected'); valid = false;
+    } else { clearError('login-email','login-email-hint'); }
+
+    if (!pw) {
+      setError('login-password','login-pw-hint','Password cannot be empty'); valid = false;
+    } else { clearError('login-password','login-pw-hint'); }
+
+    if (!valid) return;
+
+    const btn = document.querySelector('#panel-login .submit-btn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+    btn.textContent = 'OPENING PORTAL';
+
+    setTimeout(() => {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      btn.textContent = '⚔ ENTER THE PORTAL';
+      showToast('✔ PORTAL UNLOCKED — WELCOME BACK, MAGE!');
+    }, 2000);
+  }
+
+  /* ── SIGNUP ── */
+  function handleSignup() {
+    const username = document.getElementById('signup-username').value.trim();
+    const email    = document.getElementById('signup-email').value.trim();
+    const pw       = document.getElementById('signup-password').value;
+    const confirm  = document.getElementById('signup-confirm').value;
+    const terms    = document.getElementById('terms').checked;
+    let valid = true;
+
+    if (username.length < 3 || username.length > 20) {
+      setError('signup-username','signup-user-hint','Mage name must be 3–20 characters'); valid = false;
+    } else { clearError('signup-username','signup-user-hint'); }
+
+    if (!validateEmail(email)) {
+      setError('signup-email','signup-email-hint','Invalid email spell detected'); valid = false;
+    } else { clearError('signup-email','signup-email-hint'); }
+
+    if (pw.length < 8) {
+      setError('signup-password','signup-pw-hint','Password must be at least 8 characters'); valid = false;
+    } else { clearError('signup-password','signup-pw-hint'); }
+
+    if (pw !== confirm) {
+      setError('signup-confirm','signup-confirm-hint','Passwords do not match'); valid = false;
+    } else if (confirm) { clearError('signup-confirm','signup-confirm-hint'); }
+
+    if (!terms) { alert('⚠ You must accept the Guild Codex!'); valid = false; }
+
+    if (!valid) return;
+
+    const btn = document.querySelector('#panel-signup .submit-btn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+    btn.textContent = 'FORGING PORTAL';
+
+    setTimeout(() => {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      btn.textContent = '🌀 OPEN MY PORTAL';
+      showToast('✔ WELCOME TO THE ORDER, ' + username.toUpperCase() + '!');
+    }, 2200);
+  }
+
+  /* ── DISCORD OAUTH (placeholder) ── */
+  function handleDiscord() {
+    showToast('🔷 CONNECTING TO DISCORD PORTAL...');
+    // Replace with: window.location.href = '/api/auth/discord';
+  }
+
+  /* ── TOAST ── */
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  /* ── CLEAR SUCCESS STATE ON RE-FOCUS ── */
+  document.querySelectorAll('input').forEach(input => {
+    input.addEventListener('focus', () => {
+      input.classList.remove('success', 'error');
+    });
+  });
+</script>
+</body>
+</html>
