@@ -1,34 +1,9 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 
 export default function AuthPage() {
-  const [activeTab, setActiveTab] = useState<'login' | 'signup'>('login');
-  const [toast, setToast] = useState({ show: false, msg: '' });
-
-  // Login state
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPw, setLoginPw] = useState('');
-  const [loginEmailErr, setLoginEmailErr] = useState('');
-  const [loginPwErr, setLoginPwErr] = useState('');
-  const [loginLoading, setLoginLoading] = useState(false);
-  const [showLoginPw, setShowLoginPw] = useState(false);
-
-  // Signup state
-  const [signupUsername, setSignupUsername] = useState('');
-  const [signupEmail, setSignupEmail] = useState('');
-  const [signupPw, setSignupPw] = useState('');
-  const [signupConfirm, setSignupConfirm] = useState('');
-  const [terms, setTerms] = useState(false);
-  const [signupUsernameErr, setSignupUsernameErr] = useState('');
-  const [signupEmailErr, setSignupEmailErr] = useState('');
-  const [signupPwErr, setSignupPwErr] = useState('');
-  const [signupConfirmErr, setSignupConfirmErr] = useState('');
-  const [signupLoading, setSignupLoading] = useState(false);
-  const [showSignupPw, setShowSignupPw] = useState(false);
-  const [showSignupConfirm, setShowSignupConfirm] = useState(false);
-  const [pwStrength, setPwStrength] = useState(0);
 
   const particlesRef = useRef<HTMLDivElement>(null);
 
@@ -48,59 +23,10 @@ export default function AuthPage() {
   }, []);
 
   const showToast = (msg: string) => {
-    setToast({ show: true, msg });
-    setTimeout(() => setToast({ show: false, msg: '' }), 3500);
-  };
-
-  const validateEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-  const checkStrength = (val: string) => {
-    let score = 0;
-    if (val.length >= 8) score++;
-    if (/[A-Z]/.test(val)) score++;
-    if (/[0-9]/.test(val)) score++;
-    if (/[^A-Za-z0-9]/.test(val)) score++;
-    setPwStrength(score);
-  };
-
-  const strengthLabel = ['—', 'WEAK ░░░', 'MEDIUM ▒▒░', 'STRONG ▓▒░', 'MAX POWER ▓▓▓'][pwStrength] || '—';
-  const strengthClass = ['', 'weak', 'medium', 'medium', 'strong'][pwStrength] || '';
-
-  const handleLogin = () => {
-    let valid = true;
-    setLoginEmailErr('');
-    setLoginPwErr('');
-    if (!validateEmail(loginEmail)) { setLoginEmailErr('Invalid email spell detected'); valid = false; }
-    if (!loginPw) { setLoginPwErr('Password cannot be empty'); valid = false; }
-    if (!valid) return;
-    setLoginLoading(true);
-    setTimeout(() => {
-      setLoginLoading(false);
-      showToast('✔ PORTAL UNLOCKED — WELCOME BACK, MAGE!');
-    }, 2000);
-  };
-
-  const handleSignup = () => {
-    let valid = true;
-    setSignupUsernameErr('');
-    setSignupEmailErr('');
-    setSignupPwErr('');
-    setSignupConfirmErr('');
-    if (signupUsername.length < 3 || signupUsername.length > 20) { setSignupUsernameErr('Mage name must be 3–20 characters'); valid = false; }
-    if (!validateEmail(signupEmail)) { setSignupEmailErr('Invalid email spell detected'); valid = false; }
-    if (signupPw.length < 8) { setSignupPwErr('Password must be at least 8 characters'); valid = false; }
-    if (signupPw !== signupConfirm) { setSignupConfirmErr('Passwords do not match'); valid = false; }
-    if (!terms) { alert('⚠ You must accept the Guild Codex!'); valid = false; }
-    if (!valid) return;
-    setSignupLoading(true);
-    setTimeout(() => {
-      setSignupLoading(false);
-      showToast(`✔ WELCOME TO THE ORDER, ${signupUsername.toUpperCase()}!`);
-    }, 2200);
+    console.log(msg);
   };
 
   const handleDiscord = () => {
-    showToast('🔷 CONNECTING TO DISCORD PORTAL...');
     window.location.href = '/api/auth/signin/discord?callbackUrl=/dashboard';
   };
 
@@ -331,9 +257,6 @@ export default function AuthPage() {
       {/* PARTICLES */}
       <div className="particles" ref={particlesRef}></div>
 
-      {/* TOAST */}
-      <div className={`toast ${toast.show ? 'show' : ''}`}>{toast.msg}</div>
-
       <div className="auth-page">
 
         {/* LEFT PANEL */}
@@ -376,11 +299,11 @@ export default function AuthPage() {
             <rect x="164" y="124" width="6" height="6" fill="#00ffcc"/>
           </svg>
           <h1 className="panel-title">THE ORDER OF<br/><span>PORTAL MAGES</span></h1>
-          <p className="panel-sub">Authenticate your arcane identity to access the guild&apos;s inner sanctum.</p>
+          <p className="panel-sub">Authenticate with Discord to access the guild&apos;s inner sanctum.</p>
           <div className="panel-badges">
-            <span className="badge">⚔ 1337+ MAGES</span>
-            <span className="badge">🌀 24/7 ACTIVE</span>
-            <span className="badge">🔮 FREE TO JOIN</span>
+            <span className="badge">🔷 DISCORD AUTH</span>
+            <span className="badge">⚡ INSTANT JOIN</span>
+            <span className="badge">✨ ZERO SETUP</span>
           </div>
         </div>
 
@@ -388,154 +311,21 @@ export default function AuthPage() {
         <div className="auth-panel">
           <Link href="/" className="back-link">◀ BACK TO GUILD</Link>
 
-          {/* TABS */}
-          <div className="tab-switcher">
-            <button className={`tab-btn ${activeTab === 'login' ? 'active' : ''}`} onClick={() => setActiveTab('login')}>⚔ LOGIN</button>
-            <button className={`tab-btn ${activeTab === 'signup' ? 'active' : ''}`} onClick={() => setActiveTab('signup')}>✦ SIGN UP</button>
-          </div>
-
-          {/* FORM CARD */}
           <div className="form-card">
+            <div className="form-header">
+              <span className="form-icon">🔷</span>
+              <h2 className="form-title">JOIN THE ORDER</h2>
+              <p className="form-desc">Sign in with Discord to enter the portal.</p>
+            </div>
 
-            {/* ── LOGIN ── */}
-            {activeTab === 'login' && (
-              <div>
-                <div className="form-header">
-                  <span className="form-icon">🔮</span>
-                  <h2 className="form-title">WELCOME BACK,<br/>PORTAL MAGE</h2>
-                  <p className="form-desc">Speak the arcane words to enter.</p>
-                </div>
+            <button className="discord-btn" onClick={handleDiscord}>
+              <svg className="discord-icon" viewBox="0 0 24 24" fill="white"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.031.056a19.9 19.9 0 0 0 5.993 3.03.077.077 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+              SIGN IN WITH DISCORD
+            </button>
+          </div>
+        </div>
 
-                <button className="discord-btn" onClick={handleDiscord}>
-                  <svg className="discord-icon" viewBox="0 0 24 24" fill="white"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.031.056a19.9 19.9 0 0 0 5.993 3.03.077.077 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
-                  CONTINUE WITH DISCORD
-                </button>
-
-                <div className="or-divider"><div className="or-line"></div><span className="or-text">OR</span><div className="or-line"></div></div>
-
-                <div className="field">
-                  <label>✉ EMAIL ADDRESS</label>
-                  <div className="field-wrap">
-                    <span className="field-icon">✉</span>
-                    <input type="email" placeholder="mage@portal.void" value={loginEmail}
-                      className={loginEmailErr ? 'error' : loginEmail ? 'success' : ''}
-                      onChange={e => { setLoginEmail(e.target.value); setLoginEmailErr(''); }}
-                      autoComplete="email"/>
-                  </div>
-                  {loginEmailErr && <p className="field-hint">▶ {loginEmailErr}</p>}
-                </div>
-
-                <div className="field">
-                  <label>🔑 PASSWORD</label>
-                  <div className="field-wrap">
-                    <span className="field-icon">🔑</span>
-                    <input type={showLoginPw ? 'text' : 'password'} placeholder="••••••••" value={loginPw}
-                      className={loginPwErr ? 'error' : loginPw ? 'success' : ''}
-                      onChange={e => { setLoginPw(e.target.value); setLoginPwErr(''); }}
-                      autoComplete="current-password"/>
-                    <button type="button" className="toggle-pw" onClick={() => setShowLoginPw(!showLoginPw)}>{showLoginPw ? '🙈' : '👁'}</button>
-                  </div>
-                  {loginPwErr && <p className="field-hint">▶ {loginPwErr}</p>}
-                </div>
-
-                <a href="#" className="forgot-link">FORGOT PASSWORD? →</a>
-
-                <button className="submit-btn" onClick={handleLogin} disabled={loginLoading}>
-                  {loginLoading ? 'OPENING PORTAL...' : '⚔ ENTER THE PORTAL'}
-                </button>
-
-                <p className="switch-link">No account? <button onClick={() => setActiveTab('signup')}>ENLIST NOW →</button></p>
-              </div>
-            )}
-
-            {/* ── SIGNUP ── */}
-            {activeTab === 'signup' && (
-              <div>
-                <div className="form-header">
-                  <span className="form-icon">🌀</span>
-                  <h2 className="form-title">JOIN THE ORDER</h2>
-                  <p className="form-desc">Create your mage identity.</p>
-                </div>
-
-                <button className="discord-btn" onClick={handleDiscord}>
-                  <svg className="discord-icon" viewBox="0 0 24 24" fill="white"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.031.056a19.9 19.9 0 0 0 5.993 3.03.077.077 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
-                  REGISTER WITH DISCORD
-                </button>
-
-                <div className="or-divider"><div className="or-line"></div><span className="or-text">OR</span><div className="or-line"></div></div>
-
-                <div className="field">
-                  <label>⚔ MAGE NAME</label>
-                  <div className="field-wrap">
-                    <span className="field-icon">⚔</span>
-                    <input type="text" placeholder="PortalMage_XIII" value={signupUsername}
-                      className={signupUsernameErr ? 'error' : signupUsername ? 'success' : ''}
-                      onChange={e => { setSignupUsername(e.target.value); setSignupUsernameErr(''); }}
-                      autoComplete="username"/>
-                  </div>
-                  {signupUsernameErr && <p className="field-hint">▶ {signupUsernameErr}</p>}
-                </div>
-
-                <div className="field">
-                  <label>✉ EMAIL ADDRESS</label>
-                  <div className="field-wrap">
-                    <span className="field-icon">✉</span>
-                    <input type="email" placeholder="mage@portal.void" value={signupEmail}
-                      className={signupEmailErr ? 'error' : signupEmail ? 'success' : ''}
-                      onChange={e => { setSignupEmail(e.target.value); setSignupEmailErr(''); }}
-                      autoComplete="email"/>
-                  </div>
-                  {signupEmailErr && <p className="field-hint">▶ {signupEmailErr}</p>}
-                </div>
-
-                <div className="field">
-                  <label>🔑 CONJURE A PASSWORD</label>
-                  <div className="field-wrap">
-                    <span className="field-icon">🔑</span>
-                    <input type={showSignupPw ? 'text' : 'password'} placeholder="••••••••" value={signupPw}
-                      className={signupPwErr ? 'error' : signupPw ? 'success' : ''}
-                      onChange={e => { setSignupPw(e.target.value); setSignupPwErr(''); checkStrength(e.target.value); }}
-                      autoComplete="new-password"/>
-                    <button type="button" className="toggle-pw" onClick={() => setShowSignupPw(!showSignupPw)}>{showSignupPw ? '🙈' : '👁'}</button>
-                  </div>
-                  <div className="pw-strength">
-                    {[0,1,2,3].map(i => <div key={i} className={`pw-bar ${i < pwStrength ? strengthClass : ''}`}></div>)}
-                  </div>
-                  <p className="pw-label">SPELL STRENGTH: {strengthLabel}</p>
-                  {signupPwErr && <p className="field-hint">▶ {signupPwErr}</p>}
-                </div>
-
-                <div className="field">
-                  <label>🔑 CONFIRM PASSWORD</label>
-                  <div className="field-wrap">
-                    <span className="field-icon">🔒</span>
-                    <input type={showSignupConfirm ? 'text' : 'password'} placeholder="••••••••" value={signupConfirm}
-                      className={signupConfirmErr ? 'error' : signupConfirm ? 'success' : ''}
-                      onChange={e => { setSignupConfirm(e.target.value); setSignupConfirmErr(''); }}
-                      autoComplete="new-password"/>
-                    <button type="button" className="toggle-pw" onClick={() => setShowSignupConfirm(!showSignupConfirm)}>{showSignupConfirm ? '🙈' : '👁'}</button>
-                  </div>
-                  {signupConfirmErr && <p className="field-hint">▶ {signupConfirmErr}</p>}
-                </div>
-
-                <div className="check-field">
-                  <input type="checkbox" id="terms" checked={terms} onChange={e => setTerms(e.target.checked)}/>
-                  <label htmlFor="terms" className="check-label">
-                    I accept the <a href="#">Guild Codex</a> and <a href="#">Portal Terms</a>. I vow to uphold the Order&apos;s laws.
-                  </label>
-                </div>
-
-                <button className="submit-btn" onClick={handleSignup} disabled={signupLoading}>
-                  {signupLoading ? 'FORGING PORTAL...' : '🌀 OPEN MY PORTAL'}
-                </button>
-
-                <p className="switch-link">Already a mage? <button onClick={() => setActiveTab('login')}>← LOGIN</button></p>
-              </div>
-            )}
-
-          </div>{/* /form-card */}
-        </div>{/* /auth-panel */}
-      </div>{/* /auth-page */}
+      </div>
     </>
   );
 }
