@@ -533,6 +533,10 @@ export default function DashboardPage() {
                 <span className="info-box-label">📅 JOINED</span>
                 <span className="info-box-value teal">{mockUser.joinedAt}</span>
               </div>
+              <div className="info-box">
+                <span className="info-box-label">🔹 DISCORD TAG</span>
+                <span className="info-box-value gold">{mockUser.discordTag}</span>
+              </div>
               <div className="info-box" style={{gridColumn:'1/-1'}}>
                 <span className="info-box-label">🔆 STATUS</span>
                 <div className="status-row">
