@@ -49,7 +49,7 @@ export default function DashboardPage() {
   const xpPercent = Math.round((mockUser.xp / mockUser.xpNext) * 100);
 
   const copyId = () => {
-    navigator.clipboard.writeText(mockUser.discordId);
+    navigator.clipboard.writeText(mockUser.discordTag);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -533,10 +533,6 @@ export default function DashboardPage() {
                 <span className="info-box-label">📅 JOINED</span>
                 <span className="info-box-value teal">{mockUser.joinedAt}</span>
               </div>
-              <div className="info-box">
-                <span className="info-box-label">🔹 DISCORD TAG</span>
-                <span className="info-box-value gold">{mockUser.discordTag}</span>
-              </div>
               <div className="info-box" style={{gridColumn:'1/-1'}}>
                 <span className="info-box-label">🔆 STATUS</span>
                 <div className="status-row">
@@ -548,11 +544,11 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* DISCORD ID */}
+            {/* DISCORD TAG */}
             <div className="id-row">
               <div>
-                <span className="id-label">🔷 DISCORD ID</span>
-                <span className="id-value">{mockUser.discordId}</span>
+                <span className="id-label">🔹 DISCORD TAG</span>
+                <span className="id-value">{mockUser.discordTag}</span>
               </div>
               <button
                 className={`copy-btn ${copied ? 'copied' : ''}`}
